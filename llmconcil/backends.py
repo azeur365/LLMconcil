@@ -42,6 +42,11 @@ async def complete(
     A call that needs a `response_format` always goes to OpenRouter: structured
     output is the judge's contract, and it is not worth reproducing (nor combining
     with grounding) on the genai SDK for a billing optimisation.
+
+    `search` only ever reaches AI Studio. A seat that asks for grounding and ends
+    up on OpenRouter answers without it, which loses the citations but keeps the
+    guarantee that nothing here can silently swap Google's grounding for a
+    metered third-party search engine.
     """
     fallback: str | None = None
     target = gemini.aistudio_model(model)
@@ -59,7 +64,7 @@ async def complete(
     out = await openrouter.complete(
         clients.openrouter, model, messages,
         temperature=temperature, response_format=response_format,
-        reasoning_effort=reasoning_effort, search=search,
+        reasoning_effort=reasoning_effort,
     )
     if fallback:
         out["aistudio_fallback"] = fallback

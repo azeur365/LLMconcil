@@ -16,11 +16,12 @@
 
 [[panel]]
 model = "google/gemini-3.1-pro-preview"
-# search = true grounds the answer in live web results. On a Google model that
-# means Grounding with Google Search, whether it is served by AI Studio (on your
-# Gemini quota) or by OpenRouter (billed as a native search). On a model whose
-# provider has no native search, OpenRouter falls back to an external engine and
-# charges per request. Turn this on deliberately, not everywhere.
+# search = true turns on Grounding with Google Search, which only exists on the
+# AI Studio path. It needs a Gemini model and a GEMINI_API_KEY; on any other seat
+# it does nothing, and a Gemini seat that falls back to OpenRouter answers
+# without grounding. That is on purpose. OpenRouter's own web plugin bills per
+# request and swaps in a third-party engine for models without native search, so
+# it is not wired up at all.
 search = true
 
 [[panel]]

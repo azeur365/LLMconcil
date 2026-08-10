@@ -99,9 +99,8 @@ def _split_messages(messages: list[dict]) -> tuple[str | None, list[types.Conten
 def _build_config(system_instruction, *, temperature, reasoning_effort, search):
     cfg: dict = {}
     if search:
-        # Grounding with Google Search, the same mechanism OpenRouter reaches
-        # with engine="native", so a seat configured with `search = true` behaves
-        # the same whichever backend serves it.
+        # Grounding with Google Search. This is the only search LLMconcil ever
+        # performs; a seat that asks for it and lands on OpenRouter goes without.
         cfg["tools"] = [types.Tool(google_search=types.GoogleSearch())]
     if system_instruction:
         cfg["system_instruction"] = system_instruction

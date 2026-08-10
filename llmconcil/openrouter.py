@@ -16,12 +16,10 @@ from openai import AsyncOpenAI
 
 OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
 
-# Web search: delegate to the provider's own search rather than to OpenRouter's
-# default engine. For a Google model, "native" *is* Grounding with Google Search,
-# which is what the AI Studio path does, so enabling search gives the same
-# mechanism on both backends. The default engine ("auto") silently falls back to
-# Exa, a different mechanism with its own per-request bill, so it is pinned here.
-WEB_PLUGIN = {"id": "web", "engine": "native"}
+# There is deliberately no web-search path in this file. OpenRouter's `web`
+# plugin bills per request, and on any model whose provider has no native search
+# it quietly swaps in an external engine. Grounding lives on the AI Studio path
+# only, so nothing here can turn a panellist's answer into a search bill.
 
 
 class StreamStall(Exception):
@@ -71,7 +69,6 @@ async def complete(
     temperature: float | None = None,
     response_format: dict | None = None,
     reasoning_effort: str | None = "high",
-    search: bool = False,
 ) -> dict:
     """One streamed completion. Returns the standard backend result dict.
 
@@ -94,8 +91,6 @@ async def complete(
     if reasoning_effort:
         # OpenRouter normalises this across providers; models that lack it ignore it.
         extra_body["reasoning"] = {"effort": reasoning_effort}
-    if search:
-        extra_body["plugins"] = [WEB_PLUGIN]
     pr = provider_routing()
     if pr:
         extra_body["provider"] = pr
@@ -106,24 +101,10 @@ async def complete(
     return out
 
 
-def _collect_sources(delta, sources: list[dict], seen: set[str]) -> None:
-    """Accumulate web-search citations (deduped by URL) from one stream delta."""
-    for ann in getattr(delta, "annotations", None) or []:
-        cite = ann.get("url_citation") if isinstance(ann, dict) else getattr(ann, "url_citation", None)
-        if not cite:
-            continue
-        url = cite.get("url") if isinstance(cite, dict) else getattr(cite, "url", None)
-        if not url or url in seen:
-            continue
-        seen.add(url)
-        title = cite.get("title") if isinstance(cite, dict) else getattr(cite, "title", None)
-        sources.append({"url": url, "title": title or ""})
-
-
 async def run_stream(client: AsyncOpenAI, model: str, kwargs: dict) -> dict:
     """Drive one streamed completion with a token-stall timeout.
 
-    Returns {content, prompt_tokens, completion_tokens, cost_usd, sources}.
+    Returns {content, prompt_tokens, completion_tokens, cost_usd}.
     Raises StreamStall if no progress is made within the stall window; anything
     else (a RateLimitError, say) propagates to the caller.
     """
@@ -135,8 +116,6 @@ async def run_stream(client: AsyncOpenAI, model: str, kwargs: dict) -> dict:
     except asyncio.TimeoutError:
         raise StreamStall(f"{model}: no response start within {s:.0f}s")
     parts: list[str] = []
-    sources: list[dict] = []
-    seen_urls: set[str] = set()
     prompt_tokens = completion_tokens = 0
     cost: float | None = None
     aiter = stream.__aiter__()
@@ -162,8 +141,6 @@ async def run_stream(client: AsyncOpenAI, model: str, kwargs: dict) -> dict:
                     progressed = True
                 elif delta and getattr(delta, "reasoning", None):
                     progressed = True  # streamed reasoning tokens are real thinking
-                if delta:
-                    _collect_sources(delta, sources, seen_urls)
             usage = getattr(chunk, "usage", None)
             if usage:
                 prompt_tokens = getattr(usage, "prompt_tokens", 0) or prompt_tokens
@@ -186,7 +163,6 @@ async def run_stream(client: AsyncOpenAI, model: str, kwargs: dict) -> dict:
         "prompt_tokens": prompt_tokens,
         "completion_tokens": completion_tokens,
         "cost_usd": cost,
-        "sources": sources,
     }
 
 

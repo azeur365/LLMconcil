@@ -85,7 +85,7 @@ def _content(text: str, images: list[dict]):
 
 
 def _with_sources(content: str, sources: list[dict]) -> str:
-    """Append web-search citations to an answer, whichever backend produced them."""
+    """Append grounding citations to an answer. Only the AI Studio path has any."""
     if not sources:
         return content
     lines = [

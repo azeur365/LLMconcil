@@ -83,11 +83,16 @@ near-identical answers and a judge with nothing to report. And keep the judge's
 vendor off the panel. `blind_spots` only means something coming from a model that
 didn't answer the prompt itself.
 
-`search = true` grounds a panellist in live web results. On a Google model that
-means Grounding with Google Search; on a model whose provider has no native
-search, OpenRouter falls back to an external engine and bills per request. That
-took one of my test calls from $0.003 to $0.039. Turn it on deliberately rather
-than everywhere.
+`search = true` turns on Grounding with Google Search for that seat. It only
+works on the AI Studio path, so it needs a Gemini model and a `GEMINI_API_KEY`.
+On any other seat it does nothing, and a Gemini seat that falls back to
+OpenRouter answers without grounding.
+
+That asymmetry is deliberate. OpenRouter has its own web plugin, and it is not
+wired up here: it bills per request, and on a model whose provider has no native
+search it substitutes a third-party engine. Losing citations on a fallback is a
+smaller problem than a config flag that quietly changes which search engine
+answered and what it cost.
 
 ## Gemini and Google AI Studio
 

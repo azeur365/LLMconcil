@@ -73,9 +73,9 @@ async def fusion_deliberate(
 ) -> dict:
     """Consult a council of diverse LLMs and get back a STRUCTURED COMPARISON to reason from.
 
-    A panel of models answers `prompt` in parallel (panellists configured with
-    `search` ground their answer in web results), then a judge compares their
-    answers and returns structured analysis: `consensus`
+    A panel of models answers `prompt` in parallel (a Gemini panellist configured
+    with `search` grounds its answer in Google Search results), then a judge
+    compares their answers and returns structured analysis: `consensus`
     (treat as higher-confidence), `contradictions`, `partial_coverage`,
     `unique_insights`, and `blind_spots`. The judge does NOT write the final answer
     and does NOT merge — YOU (the calling model) write the final answer, grounding
