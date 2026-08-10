@@ -1,0 +1,25 @@
+[project]
+name = "llmconcil"
+version = "0.1.0"
+description = "A local MCP server that runs an LLM council (panel + judge) over OpenRouter — your own equivalent of OpenRouter's Fusion, for Claude Code."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+dependencies = [
+    "mcp>=1.2.0",
+    "openai>=1.40.0",
+    "google-genai>=1.0.0",
+    "python-dotenv>=1.0.0",
+    "tiktoken>=0.7.0",
+    "httpx>=0.27.0",
+]
+
+[project.scripts]
+llmconcil = "llmconcil.server:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["llmconcil"]

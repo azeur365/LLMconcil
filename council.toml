@@ -1,0 +1,40 @@
+# Who sits on the council.
+#
+# `model` is an OpenRouter slug, including for Gemini: with an AI Studio key in
+# your .env the call is routed to Google directly, without one it goes through
+# OpenRouter. Same line-up either way.
+#
+# The file is re-read on every deliberation, so edits take effect without
+# restarting the MCP server.
+#
+# Pick models that disagree. A panel of four siblings from the same lab agrees
+# with itself, and a judge comparing four near-identical answers has nothing to
+# report. Different labs, different training data, different failure modes is
+# the whole point.
+
+# --- Panel: 1 to 8 models, each answering the prompt independently -----------
+
+[[panel]]
+model = "google/gemini-3.1-pro-preview"
+# search = true grounds the answer in live web results. On a Google model that
+# means Grounding with Google Search, whether it is served by AI Studio (on your
+# Gemini quota) or by OpenRouter (billed as a native search). On a model whose
+# provider has no native search, OpenRouter falls back to an external engine and
+# charges per request. Turn this on deliberately, not everywhere.
+search = true
+
+[[panel]]
+model = "deepseek/deepseek-v4-pro"
+
+[[panel]]
+model = "x-ai/grok-4.5"
+
+[[panel]]
+model = "minimax/minimax-m3"
+
+# --- Judge: compares the answers, never writes one ---------------------------
+# Keep the judge's vendor off the panel. `blind_spots` only means something from
+# a model that did not answer the prompt itself.
+
+[judge]
+model = "moonshotai/kimi-k3"
